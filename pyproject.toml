@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zion-deploy"
+version = "0.1.0"
+description = "Desktop app to copy, enable and run an RPU firmware + APU application pair (and optional FPGA image) on a Zion/Kria target"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+  "PySide6>=6.6",
+  "paramiko>=3.4",
+  "pyserial>=3.5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-qt", "ruff", "pyflakes", "pyinstaller"]
+
+[project.gui-scripts]
+zion-deploy = "zion_deploy.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+zion_deploy = ["ui/theme/*.svg"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "I"]
+ignore = ["E501", "B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
