@@ -1,11 +1,21 @@
 # Basecamp pipeline. Stages run in order; the first failure stops the run.
+# Assumes a clean Debian/Ubuntu runner with root or passwordless sudo.
 version: 1
 
 stages:
+  # Install the only host tools needed: make, git and Docker.
+  - name: setup
+    run: |
+      SUDO=""; [ "$(id -u)" -eq 0 ] || SUDO=sudo
+      $SUDO apt-get update
+      $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y make git curl ca-certificates
+      command -v docker >/dev/null 2>&1 || $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io
+      $SUDO docker info >/dev/null 2>&1 || $SUDO systemctl start docker
+  # Runs in a Python container with the Qt runtime libraries.
   - name: build
-    run: make build
+    run: docker run --rm -v "$PWD":/w -w /w python:3.12-bookworm sh -c 'export DEBIAN_FRONTEND=noninteractive && apt-get update && apt-get install -y --no-install-recommends libgl1 libegl1 libxkbcommon0 libxkbcommon-x11-0 libfontconfig1 libdbus-1-3 libglib2.0-0 && make build'
   - name: test
-    run: make test
+    run: docker run --rm -v "$PWD":/w -w /w python:3.12-bookworm sh -c 'export DEBIAN_FRONTEND=noninteractive && apt-get update && apt-get install -y --no-install-recommends libgl1 libegl1 libxkbcommon0 libxkbcommon-x11-0 libfontconfig1 libdbus-1-3 libglib2.0-0 && make test'
   - name: lint
-    run: make lint
+    run: docker run --rm -v "$PWD":/w -w /w python:3.12-bookworm sh -c 'export DEBIAN_FRONTEND=noninteractive && apt-get update && apt-get install -y --no-install-recommends libgl1 libegl1 libxkbcommon0 libxkbcommon-x11-0 libfontconfig1 libdbus-1-3 libglib2.0-0 && make lint'
     allow_failure: true
