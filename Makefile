@@ -58,3 +58,34 @@ clean:           ## remove build output
 
 distclean: clean ## also remove the virtualenv
 	rm -rf $(VENV) .pytest_cache .ruff_cache
+
+# Host prerequisites. Never uses sudo: Docker must already be installed and
+# the current user must be in the docker group. Everything else (buildx,
+# emulation, toolchains) is fetched through Docker into $$HOME.
+.PHONY: setup docker-install
+setup: docker-install ## Prepare host: Docker access, buildx, emulation (no sudo)
+	@docker buildx version >/dev/null 2>&1 || { \
+		echo "Installing docker buildx plugin into $$HOME/.docker/cli-plugins..."; \
+		mkdir -p "$$HOME/.docker/cli-plugins" && \
+		c=$$(docker create docker/buildx-bin /buildx) && \
+		docker cp "$$c:/buildx" "$$HOME/.docker/cli-plugins/docker-buildx" && \
+		docker rm "$$c" >/dev/null; }
+	@echo "Host is ready."
+
+docker-install: ## Verify Docker is installed and usable without sudo
+	@command -v docker >/dev/null 2>&1 || { echo "ERROR: Docker is not installed. Ask an admin to install it and add $$(id -un) to the docker group."; exit 1; }
+	@docker info >/dev/null 2>&1 || { echo "ERROR: cannot reach the Docker daemon as $$(id -un). Add this user to the docker group."; exit 1; }
+
+# Containerised build/test/lint (no host Python packages, no sudo).
+.PHONY: ci-image docker-build docker-test docker-lint
+ci-image: docker-install ## Build the CI container (docker/ci.Dockerfile)
+	@docker image inspect zion-deploy-ci >/dev/null 2>&1 || docker build -t zion-deploy-ci -f docker/ci.Dockerfile docker
+
+docker-build: ci-image ## Run make build inside the CI container
+	docker run --rm -u $$(id -u):$$(id -g) -e HOME=/tmp -e QT_QPA_PLATFORM=offscreen -v $(CURDIR):$(CURDIR) -w $(CURDIR) zion-deploy-ci make build
+
+docker-test: ci-image ## Run make test inside the CI container
+	docker run --rm -u $$(id -u):$$(id -g) -e HOME=/tmp -e QT_QPA_PLATFORM=offscreen -v $(CURDIR):$(CURDIR) -w $(CURDIR) zion-deploy-ci make test
+
+docker-lint: ci-image ## Run make lint inside the CI container
+	docker run --rm -u $$(id -u):$$(id -g) -e HOME=/tmp -e QT_QPA_PLATFORM=offscreen -v $(CURDIR):$(CURDIR) -w $(CURDIR) zion-deploy-ci make lint
