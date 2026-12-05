@@ -150,7 +150,11 @@ class SshTarget:
             try:
                 client.connect(**kw, key_filename=p.key_path or None, allow_agent=True,
                                look_for_keys=not p.key_path)
-            except paramiko.AuthenticationException as first:
+            except paramiko.SSHException as first:
+                # With no key and no agent at all paramiko raises a plain SSHException.
+                if not (isinstance(first, paramiko.AuthenticationException)
+                        or "No authentication methods" in str(first)):
+                    raise
                 pw = self.password_cb(f"{p.username}@{p.host}") if self.password_cb else None
                 if pw is None:
                     raise AuthFailed("Authentication failed: no accepted key. Add your public key to the "
