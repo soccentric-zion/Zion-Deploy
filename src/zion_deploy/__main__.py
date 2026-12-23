@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
 
     app = QApplication.instance() or QApplication(sys.argv[:1])
     app.setApplicationName("Zion Deploy")
-    app.setOrganizationName("Soccentric")
+    app.setOrganizationName("SOCCENTRIC")
     app.setApplicationVersion(__version__)
     apply_theme(app)
     store = demo.store if demo else ProfileStore()

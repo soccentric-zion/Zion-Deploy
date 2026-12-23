@@ -370,7 +370,7 @@ class MainWindow(QMainWindow):
         QMessageBox.about(self, "About Zion Deploy",
                           f"<b>Zion Deploy {__version__}</b><br>Copy, enable and run an RPU firmware and APU "
                           "application pair (and an optional FPGA image) on a Zion/Kria target.<br><br>"
-                          "AGPL-3.0 licensed · Soccentric")
+                          "AGPL-3.0 licensed · SOCCENTRIC")
 
     # =============================================================================================== profile binding
     def _reload_profiles(self) -> None:
