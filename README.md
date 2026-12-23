@@ -6,7 +6,7 @@ the **RPU log** (from the board's UART) and the **APU log** (from the target) si
 
 ![Zion Deploy after a successful deploy to the simulated target](doc/screenshots/demo-deployed.png)
 
-MIT licensed. Part of the [Zion](https://github.com/soccentric-zion) platform; the apps it deploys are typically
+AGPL-3.0 licensed. Part of the [Zion](https://github.com/soccentric-zion) platform; the apps it deploys are typically
 [Zion-RPU](https://github.com/soccentric-zion/Zion-RPU) and [Zion-APU](https://github.com/soccentric-zion/Zion-APU).
 
 ## What it does
@@ -89,3 +89,12 @@ doc/          architecture, target setup
 ## Contributing
 
 See the organisation's [contributing guide](https://github.com/soccentric-zion/.github/blob/main/CONTRIBUTING.md).
+
+## License
+
+Dual licensed.
+
+- **AGPL-3.0-only:** free for personal use, education, research and prototyping. You can also ship it if you publish your source as the [AGPL](LICENSE) requires.
+- **Production license:** for products that keep their source closed, contact info@soccentric.com.
+
+Third-party code in this repository keeps its own license.

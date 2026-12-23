@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Desktop app to copy, enable and run an RPU firmware + APU application pair (and optional FPGA image) on a Zion/Kria target"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = { text = "AGPL-3.0-only" }
 dependencies = [
   "PySide6>=6.6",
   "paramiko>=3.4",
